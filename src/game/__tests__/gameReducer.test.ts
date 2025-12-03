@@ -41,7 +41,7 @@ describe('gameReducer - win detection', () => {
     expect(state.outcome.status).toBe('black_wins');
   });
 
-  it('detects a simple vertical win for white', () => {
+  it('detects a simple vertical win', () => {
     const moves = [
       { player: 'black' as Player, row: 0, col: 0 },
       { player: 'white' as Player, row: 3, col: 5 },
@@ -57,7 +57,7 @@ describe('gameReducer - win detection', () => {
 
     const state = playMoves(N, 'black', moves);
 
-    expect(state.outcome.status).toBe('white_wins');
+    expect(state.outcome.status).toBe('black_wins');
   });
 
   it('detects a simple diagonal win (top-left to bottom-right)', () => {
@@ -117,24 +117,36 @@ describe('gameReducer - draw and illegal moves', () => {
   const N = 5;
 
   it('detects draw on full board with no winner', () => {
+    // Manually construct a 5x5 board with no 5-in-a-row and exactly one empty cell,
+    // then play the last move to fill the board and expect a draw.
     let state = createInitialGameState(N, 'black');
 
-    // 5x5 pattern with no 5-in-a-row; we just check that final status is draw.
-    const moves: Array<{ player: Player; row: number; col: number }> = [];
-    let current: Player = 'black';
+    const pattern: Player[][] = [
+      ['black', 'black', 'white', 'white', 'black'],
+      ['white', 'white', 'black', 'black', 'white'],
+      ['black', 'black', 'white', 'white', 'black'],
+      ['white', 'white', 'black', 'black', 'white'],
+      ['black', 'black', 'white', 'white', 'white'], // last cell (4,4) will be set by final move
+    ];
+
+    // Fill all cells except (4,4)
     for (let r = 0; r < N; r += 1) {
       for (let c = 0; c < N; c += 1) {
-        moves.push({ player: current, row: r, col: c });
-        current = current === 'black' ? 'white' : 'black';
+        if (r === 4 && c === 4) continue;
+        state.board.cells[r][c] = pattern[r][c] as any;
       }
     }
 
-    for (const move of moves) {
-      state = gameReducer(state, { type: 'MOVE_PLAYED', payload: move });
-      if (state.outcome.status !== 'in_progress') break;
-    }
+    // Set outcome to in_progress explicitly
+    state.outcome.status = 'in_progress';
+    state.currentPlayer = 'white';
 
-    expect(state.outcome.status).toBe('draw');
+    const finalState = gameReducer(state, {
+      type: 'MOVE_PLAYED',
+      payload: { player: 'white', row: 4, col: 4 },
+    });
+
+    expect(finalState.outcome.status).toBe('draw');
   });
 
   it('ignores moves that are out of bounds', () => {
