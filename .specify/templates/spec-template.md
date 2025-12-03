@@ -1,3 +1,149 @@
+# [FEATURE_NAME] Spec
+
+> Status: [draft | accepted | superseded]
+> Related tickets/PRs: [links or IDs]
+
+---
+
+## 1. Scope
+
+- **Goal**: What user-visible behavior or rule does this feature change or introduce?
+- **Non-goals**: What is explicitly out of scope for this spec?
+- **Modes affected**:
+  - [ ] Local PvP
+  - [ ] Player vs AI
+  - [ ] Both
+
+---
+
+## 2. Game Rules & Behavior
+
+Describe the **rules** and **behavior** changes in plain language, focusing on things that
+can be tested.
+
+- **Rules changed or added**:
+  - ...
+- **Edge cases**:
+  - ...
+- **Forbidden / invalid states** (if any):
+  - ...
+
+If this feature touches undo, series structure, or animation behavior, clearly state how:
+
+- Undo impact (if any):
+  - ...
+- Series / match flow impact (if any):
+  - ...
+- Coin flip / animations impact (if any):
+  - ...
+
+---
+
+## 3. State Model
+
+Define how this feature affects the reducer state and other pure data structures.
+
+- **New or changed state fields**:
+  - `GameState`: ...
+  - `MatchState`: ...
+  - `SettingsState`: ...
+  - Other:
+    - ...
+
+- **Invariants** (must always hold true):
+  - ...
+
+---
+
+## 4. Actions & Transitions
+
+List the actions (events) relevant to this feature and describe their effects on state.
+
+- **Actions**:
+  - `GAME_START`: ...
+  - `MOVE_PLAYED`: ...
+  - `UNDO_REQUESTED`: ...
+  - `SERIES_COMPLETE`: ...
+  - `SETTINGS_UPDATED`: ...
+  - Other:
+    - ...
+
+For each action, specify:
+
+- Preconditions (when is this action valid?)
+- Postconditions (what must be true after handling this action?)
+
+---
+
+## 5. UI & UX
+
+Describe how the UI should behave, in terms of:
+
+- **Components affected**:
+  - ...
+- **User flows**:
+  - ...
+- **Error / disabled states** (e.g., when undo is disabled and why):
+  - ...
+
+Mobile-first constraints (if relevant):
+
+- Layout expectations:
+  - ...
+- Tap targets / interactions:
+  - ...
+
+---
+
+## 6. AI Behavior (If Applicable)
+
+If this feature affects AI logic, specify how for each relevant difficulty level.
+
+- **Levels impacted**:
+  - [ ] Level 1 (Random)
+  - [ ] Level 2 (Immediate win)
+  - [ ] Level 3 (Immediate win + block)
+  - [ ] Level 4 (Threat extension)
+  - [ ] Level 5 (Search-based)
+
+For each impacted level, describe:
+
+- New heuristics or rules
+- Changes in move ordering or priorities
+
+---
+
+## 7. Test Cases
+
+Translate the rules above into concrete, automatable test cases.
+
+- **Happy path scenarios**:
+  1. ...
+  2. ...
+
+- **Edge cases**:
+  1. ...
+  2. ...
+
+- **Negative cases** (invalid moves, forbidden actions, etc.):
+  1. ...
+  2. ...
+
+For each test, note:
+
+- Initial board / match state
+- Actions taken (sequence)
+- Expected final state and/or visible outcome
+
+---
+
+## 8. Open Questions / TODOs
+
+List any intentionally deferred decisions or follow-ups.
+
+- TODO:
+  - ...
+
 # Feature Specification: [FEATURE NAME]
 
 **Feature Branch**: `[###-feature-name]`  
