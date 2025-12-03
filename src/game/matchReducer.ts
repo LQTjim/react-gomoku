@@ -1,4 +1,5 @@
 import { createInitialGameState, gameReducer } from "./board";
+import { isForbiddenDoubleThreeMove } from "./forbiddenDoubleThree";
 import type {
   MatchState,
   MatchAction,
@@ -220,11 +221,25 @@ export const matchReducer = (
 
     case "GAME_MOVE_PLAYED": {
       if (!state.currentGame) return state;
+      if (!state.settings) return state;
       if (state.seriesStatus !== "in_progress") return state;
 
       const { player, row, col } = action.payload;
       const { currentGame } = state;
       const { currentGameState, undo } = currentGame;
+
+      const forbidDoubleThree = state.settings.rule.forbidDoubleThree;
+      const isForbidden = isForbiddenDoubleThreeMove(
+        currentGameState.board,
+        row,
+        col,
+        player,
+        forbidDoubleThree
+      );
+
+      if (isForbidden) {
+        return state;
+      }
 
       // Delegate to lower-level gameReducer
       const nextGameState = gameReducer(currentGameState, {
