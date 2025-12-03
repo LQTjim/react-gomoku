@@ -62,12 +62,15 @@ export interface MatchSettings {
   ai: AIModeSettings;
 }
 
+export type MatchErrorCode = "none" | "forbidden_double_three";
+
 export interface MatchState {
   settings: MatchSettings | null;
   seriesStatus: SeriesStatus;
   score: SeriesScore;
   currentGame: GameMeta | null;
   coinFlip: CoinFlipState;
+  lastError: MatchErrorCode;
 }
 
 export interface SettingsConfirmedPayload {

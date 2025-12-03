@@ -184,6 +184,8 @@ export const App: React.FC = () => {
     state.seriesStatus !== "in_progress" ||
     state.currentGame.currentGameState.outcome.status !== "in_progress";
 
+  const showForbiddenToast = state.lastError === "forbidden_double_three";
+
   return (
     <div className="min-h-screen flex flex-col items-center justify-start p-4 gap-4">
       <header className="w-full max-w-xl flex flex-col items-center gap-2">
@@ -196,6 +198,11 @@ export const App: React.FC = () => {
       </header>
 
       <main className="w-full max-w-xl flex flex-col items-center gap-4">
+        {showForbiddenToast && (
+          <div className="w-full max-w-xl rounded bg-red-100 border border-red-300 text-red-800 text-xs px-3 py-2">
+            Move rejected: forbidden double-three for Black.
+          </div>
+        )}
         {state.seriesStatus === "not_started" && (
           <button
             type="button"

@@ -28,6 +28,7 @@ export const createInitialMatchState = (): MatchState => ({
     status: "idle",
     result: null,
   },
+  lastError: "none",
 });
 
 const getUndoUsedForPlayer = (undo: UndoCounters, player: Player): number =>
@@ -167,6 +168,7 @@ export const matchReducer = (
           status: "idle",
           result: null,
         },
+        lastError: "none",
       };
     }
 
@@ -183,6 +185,7 @@ export const matchReducer = (
           status: "running",
           result: null,
         },
+        lastError: "none",
       };
     }
 
@@ -196,6 +199,7 @@ export const matchReducer = (
           status: "running",
           result: null,
         },
+        lastError: "none",
       };
     }
 
@@ -216,6 +220,7 @@ export const matchReducer = (
           status: "resolved",
           result: firstPlayer === "black" ? "black_first" : "white_first",
         },
+        lastError: "none",
       };
     }
 
@@ -238,7 +243,10 @@ export const matchReducer = (
       );
 
       if (isForbidden) {
-        return state;
+        return {
+          ...state,
+          lastError: "forbidden_double_three",
+        };
       }
 
       // Delegate to lower-level gameReducer
@@ -259,6 +267,7 @@ export const matchReducer = (
           currentGameState: nextGameState,
           undo: nextUndo,
         },
+        lastError: "none",
       };
     }
 
@@ -301,6 +310,7 @@ export const matchReducer = (
           ...rewoundState.currentGame!,
           undo: nextUndo,
         },
+        lastError: "none",
       };
     }
 
@@ -323,6 +333,7 @@ export const matchReducer = (
           ...state,
           score: { blackWins, whiteWins },
           seriesStatus: "finished",
+          lastError: "none",
         };
       }
 
@@ -331,6 +342,7 @@ export const matchReducer = (
           ...state,
           score: { blackWins, whiteWins },
           seriesStatus: "finished_draw",
+          lastError: "none",
         };
       }
 
@@ -339,6 +351,7 @@ export const matchReducer = (
         return {
           ...state,
           score: { blackWins, whiteWins },
+          lastError: "none",
         };
       }
 
@@ -361,6 +374,7 @@ export const matchReducer = (
         ...state,
         score: { blackWins, whiteWins },
         currentGame: nextGameMeta,
+        lastError: "none",
       };
     }
 
@@ -377,6 +391,7 @@ export const matchReducer = (
           status: "idle",
           result: null,
         },
+        lastError: "none",
       };
     }
 
