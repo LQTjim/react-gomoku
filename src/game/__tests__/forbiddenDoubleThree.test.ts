@@ -4,14 +4,14 @@ import { isForbiddenDoubleThreeMove } from "../forbiddenDoubleThree";
 import type { Player } from "../types";
 
 describe("forbidden double-three helper", () => {
-  it("returns false when flag is disabled or player is white", () => {
+  it("returns false when flag is disabled", () => {
     const state = createInitialGameState(15, "black");
 
     expect(
       isForbiddenDoubleThreeMove(state.board, 7, 7, "black", false)
     ).toBe(false);
     expect(
-      isForbiddenDoubleThreeMove(state.board, 7, 7, "white", true)
+      isForbiddenDoubleThreeMove(state.board, 7, 7, "white", false)
     ).toBe(false);
   });
 
@@ -61,26 +61,48 @@ describe("forbidden double-three helper", () => {
 });
 
 describe("match integration for forbidden double-three (smoke via helper)", () => {
-  it("does not treat white's move as forbidden even if shape matches", () => {
+  it("treats both black and white double-threes as forbidden", () => {
     const size = 15;
-    const state = createInitialGameState(size, "white");
-    const { cells } = state.board;
 
-    // Same cross pattern but for white.
-    cells[7][6] = "white";
-    cells[7][8] = "white";
-    cells[6][7] = "white";
-    cells[8][7] = "white";
+    // Black double-three
+    {
+      const state = createInitialGameState(size, "black");
+      const { cells } = state.board;
+      cells[7][6] = "black";
+      cells[7][8] = "black";
+      cells[6][7] = "black";
+      cells[8][7] = "black";
 
-    const result = isForbiddenDoubleThreeMove(
-      state.board,
-      7,
-      7,
-      "white",
-      true
-    );
+      const result = isForbiddenDoubleThreeMove(
+        state.board,
+        7,
+        7,
+        "black",
+        true
+      );
 
-    expect(result).toBe(false);
+      expect(result).toBe(true);
+    }
+
+    // White double-three
+    {
+      const state = createInitialGameState(size, "white");
+      const { cells } = state.board;
+      cells[7][6] = "white";
+      cells[7][8] = "white";
+      cells[6][7] = "white";
+      cells[8][7] = "white";
+
+      const result = isForbiddenDoubleThreeMove(
+        state.board,
+        7,
+        7,
+        "white",
+        true
+      );
+
+      expect(result).toBe(true);
+    }
   });
 });
 

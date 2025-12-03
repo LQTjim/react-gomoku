@@ -22,7 +22,6 @@ export const isForbiddenDoubleThreeMove = (
   forbidDoubleThree: boolean
 ): boolean => {
   if (!forbidDoubleThree) return false;
-  if (player !== "black") return false;
 
   const { size, cells } = board;
 

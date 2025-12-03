@@ -200,7 +200,7 @@ export const App: React.FC = () => {
       <main className="w-full max-w-xl flex flex-col items-center gap-4">
         {showForbiddenToast && (
           <div className="w-full max-w-xl rounded bg-red-100 border border-red-300 text-red-800 text-xs px-3 py-2">
-            Move rejected: forbidden double-three for Black.
+            Move rejected: forbidden double-three.
           </div>
         )}
         {state.seriesStatus === "not_started" && (
