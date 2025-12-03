@@ -103,24 +103,44 @@ const rewindLastRound = (state: MatchState, player: Player): MatchState => {
   if (!current) return state;
 
   const { currentGameState } = current;
-  const { board } = currentGameState;
-  const { size, cells } = board;
+  const { board, moves } = currentGameState;
+  const { size } = board;
 
-  // Reconstruct move list from board + currentPlayer is not trivial here.
-  // For v1 we simplify: this function is a placeholder to be refined once
-  // we introduce explicit move history into GameState.
-  // For now, we do not perform actual rewinding and simply mark as no-op.
-  // This keeps the reducer structure aligned with the spec, while allowing
-  // us to iterate on move history design later.
+  if (moves.length < 2) {
+    return state;
+  }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  void size;
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  void cells;
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  void player;
+  // Remove last two moves (previous round)
+  const truncatedMoves = moves.slice(0, moves.length - 2);
 
-  return state;
+  // Rebuild a fresh GameState from truncated moves by replaying them
+  let rebuiltState = createInitialGameState(size, player);
+
+  for (const move of truncatedMoves) {
+    rebuiltState = gameReducer(rebuiltState, {
+      type: 'MOVE_PLAYED',
+      payload: {
+        player: move.player,
+        row: move.row,
+        col: move.col,
+      },
+    });
+  }
+
+  // Ensure we are in progress and it's the requesting player's turn
+  rebuiltState = {
+    ...rebuiltState,
+    outcome: { status: 'in_progress' },
+    currentPlayer: player,
+  };
+
+  return {
+    ...state,
+    currentGame: {
+      ...current,
+      currentGameState: rebuiltState,
+    },
+  };
 };
 
 export const matchReducer = (state: MatchState, action: MatchAction): MatchState => {

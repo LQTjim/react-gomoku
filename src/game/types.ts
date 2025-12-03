@@ -13,10 +13,19 @@ export interface BoardState {
   cells: CellState[][];
 }
 
+export interface MoveEntry {
+  player: Player;
+  row: number;
+  col: number;
+}
+
+export type MoveHistory = MoveEntry[];
+
 export interface GameState {
   board: BoardState;
   currentPlayer: Player;
   outcome: GameOutcome;
+  moves: MoveHistory;
 }
 
 export interface MovePlayedPayload {

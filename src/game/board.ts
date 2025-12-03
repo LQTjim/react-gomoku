@@ -5,6 +5,8 @@ import type {
   GameState,
   GameAction,
   Player,
+  MoveHistory,
+  MoveEntry,
 } from './types';
 
 const createEmptyBoard = (size: number): CellState[][] => {
@@ -25,6 +27,7 @@ export const createInitialGameState = (
   },
   currentPlayer: startingPlayer,
   outcome: initialOutcome,
+  moves: [],
 });
 
 const directions: Array<[number, number]> = [
@@ -84,6 +87,17 @@ const isBoardFull = (board: BoardState): boolean => {
   return true;
 };
 
+const replayMovesToBoard = (size: number, moves: MoveHistory): BoardState => {
+  const cells = createEmptyBoard(size);
+  for (const move of moves) {
+    const { row, col, player } = move;
+    if (inBounds(size, row, col)) {
+      cells[row][col] = player as CellState;
+    }
+  }
+  return { size, cells };
+};
+
 export const gameReducer = (state: GameState, action: GameAction): GameState => {
   switch (action.type) {
     case 'GAME_RESET': {
@@ -99,7 +113,7 @@ export const gameReducer = (state: GameState, action: GameAction): GameState => 
       if (state.outcome.status !== 'in_progress') return state;
 
       const { player, row, col } = action.payload;
-      const { board } = state;
+      const { board, moves } = state;
       const { size, cells } = board;
 
       if (!inBounds(size, row, col)) return state;
@@ -114,37 +128,45 @@ export const gameReducer = (state: GameState, action: GameAction): GameState => 
         ),
       );
 
-      const nextBoard: BoardState = {
-        size,
-        cells: nextCells,
-      };
+      const nextMoves: MoveHistory = [
+        ...moves,
+        { player, row, col } as MoveEntry,
+      ];
+
+      const nextBoard: BoardState = { size, cells: nextCells };
 
       if (hasFiveOrMoreInRow(nextCells, size, row, col, player)) {
         const winnerStatus: GameOutcome['status'] =
           player === 'black' ? 'black_wins' : 'white_wins';
-        return {
+        const nextState: GameState = {
           ...state,
           board: nextBoard,
           outcome: { status: winnerStatus },
+          moves: nextMoves,
         };
+        return nextState;
       }
 
       if (isBoardFull(nextBoard)) {
-        return {
+        const nextState: GameState = {
           ...state,
           board: nextBoard,
           outcome: { status: 'draw' },
+          moves: nextMoves,
         };
+        return nextState;
       }
 
       const nextPlayer: Player = player === 'black' ? 'white' : 'black';
 
-      return {
+      const nextState: GameState = {
         ...state,
         board: nextBoard,
         currentPlayer: nextPlayer,
         outcome: { status: 'in_progress' },
+        moves: nextMoves,
       };
+      return nextState;
     }
 
     default:
