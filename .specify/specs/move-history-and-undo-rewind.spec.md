@@ -96,19 +96,9 @@ Let:
   - Undo is not allowed (preconditions should have prevented this).
   - Reducer is free to no-op.
 
-### Case B: Single Move
+### Case B: Two or More Moves (the only supported case)
 
-- If `moves.length === 1`:
-  - Let `m0 = moves[0]`.
-  - Preconditions guarantee `m0.player === P` (P must be the one who played).
-  - Undo behavior:
-    - Clear `moves` (becomes `[]`).
-    - Reset `board` to all empty cells.
-    - `currentPlayer` becomes `P`.
-    - `outcome.status = 'in_progress'`.
-
-### Case C: Two or More Moves
-
+- Undo is only defined when `moves.length >= 2`.
 - If `moves.length >= 2`:
   - Let `m_last = moves[k]` and `m_prev = moves[k - 1]`.
   - Undo should remove the last **two** moves representing the last "round":
@@ -122,7 +112,15 @@ Let:
 > Note: With alternating turns enforced at the game level, `m_last.player` is
 > always the opponent of `P` at the time of undo, and `m_prev.player === P`.
 
-### Post-Undo Invariants
+### Case C: Single Move (explicitly disallowed)
+
+- If `moves.length === 1`:
+  - Undo **MUST NOT** be allowed by match-level preconditions.
+  - In practice:
+    - The UI should disable the undo button when there is only one move.
+    - `UNDO_REQUESTED` for this situation should be no-op at the reducer level.
+
+### Post-Undo Invariants (for the supported case)
 
 - After any undo:
   - `moves.length` matches the number of stones on the board.
@@ -168,17 +166,7 @@ Preconditions (already specified in `undo-and-series-flow.spec.md`) still apply:
 
 ## 8. Test Cases
 
-1. **Undo single opening move**
-   - Board size 15.
-   - Moves: `B(7,7)`.
-   - Undo by Black.
-   - Expected:
-     - `moves.length === 0`.
-     - All cells empty.
-     - `currentPlayer === 'black'`.
-     - `outcome.status === 'in_progress'`.
-
-2. **Undo last round with at least 2 moves**
+1. **Undo last round with at least 2 moves**
    - Moves: `B(7,7), W(7,8), B(8,8), W(8,9)`.
    - It is Black's turn; Black requests undo.
    - Expected:
@@ -186,12 +174,12 @@ Preconditions (already specified in `undo-and-series-flow.spec.md`) still apply:
      - Board has stones only at (7,7) and (7,8).
      - `currentPlayer === 'black'`.
 
-3. **Undo cannot be applied when no moves**
-   - `moves.length === 0`.
-   - Any undo request is no-op at the game level (but should be blocked by match
-     preconditions).
+2. **Undo cannot be applied when fewer than 2 moves**
+   - `moves.length === 0` 或 `moves.length === 1`。
+   - 介面上按鈕必須 disabled。
+   - 若仍收到 `UNDO_REQUESTED`，在 game level 視為 no-op（但應由 match preconditions 先擋）。
 
-4. **Undo after a win**
+3. **Undo after a win**
    - Moves produce a win for Black.
    - Match-level preconditions in `UNDO_REQUESTED` must prevent undo:
      - `outcome.status !== 'in_progress'` → undo ignored.
