@@ -4,7 +4,7 @@ const directions: Array<[number, number]> = [
   [0, 1],
   [1, 0],
   [1, 1],
-  [1, -1]
+  [1, -1],
 ];
 
 const isPlayerStone = (value: CellState, player: Player): boolean =>
@@ -93,5 +93,3 @@ export const isForbiddenDoubleThreeMove = (
 
   return false;
 };
-
-
