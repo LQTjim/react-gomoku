@@ -1,11 +1,15 @@
-import type { GameState, GameOutcome, Player } from './types';
+import type { GameState, GameOutcome, Player } from "./types";
 
-export type SeriesStatus = 'not_started' | 'in_progress' | 'finished' | 'finished_draw';
+export type SeriesStatus =
+  | "not_started"
+  | "in_progress"
+  | "finished"
+  | "finished_draw";
 
 export interface RuleSettings {
   boardSize: number;
   forbidDoubleThree: boolean;
-  overlinePolicy: 'atLeastFiveWins';
+  overlinePolicy: "atLeastFiveWins";
 }
 
 export interface UndoSettings {
@@ -18,14 +22,14 @@ export interface SeriesSettings {
 }
 
 export interface AIModeSettings {
-  mode: 'pvp' | 'vs_ai';
+  mode: "pvp" | "vs_ai";
   aiLevel: 1 | 2 | 3 | 4 | 5;
   humanColor: Player;
 }
 
 export interface CoinFlipState {
-  status: 'idle' | 'running' | 'resolved';
-  result: 'black_first' | 'white_first' | null;
+  status: "idle" | "running" | "resolved";
+  result: "black_first" | "white_first" | null;
 }
 
 export interface SeriesScore {
@@ -33,7 +37,7 @@ export interface SeriesScore {
   whiteWins: number;
 }
 
-export type PlayerActionKind = 'none' | 'move' | 'undo';
+export type PlayerActionKind = "none" | "move" | "undo";
 
 export interface UndoCounters {
   blackUndosUsed: number;
@@ -46,6 +50,7 @@ export interface UndoCounters {
 
 export interface GameMeta {
   gameIndex: 1 | 2 | 3;
+  startingPlayer: Player;
   currentGameState: GameState;
   undo: UndoCounters;
 }
@@ -92,14 +97,12 @@ export interface SeriesResetPayload {
 }
 
 export type MatchAction =
-  | { type: 'SETTINGS_CONFIRMED'; payload: SettingsConfirmedPayload }
-  | { type: 'SERIES_START' }
-  | { type: 'COIN_FLIP_STARTED' }
-  | { type: 'COIN_FLIP_RESOLVED'; payload: CoinFlipResolvedPayload }
-  | { type: 'COIN_FLIP_SKIPPED'; payload: CoinFlipResolvedPayload }
-  | { type: 'GAME_MOVE_PLAYED'; payload: GameMovePlayedPayload }
-  | { type: 'UNDO_REQUESTED'; payload: UndoRequestedPayload }
-  | { type: 'GAME_FINISHED'; payload: GameFinishedPayload }
-  | { type: 'SERIES_RESET'; payload?: SeriesResetPayload };
-
-
+  | { type: "SETTINGS_CONFIRMED"; payload: SettingsConfirmedPayload }
+  | { type: "SERIES_START" }
+  | { type: "COIN_FLIP_STARTED" }
+  | { type: "COIN_FLIP_RESOLVED"; payload: CoinFlipResolvedPayload }
+  | { type: "COIN_FLIP_SKIPPED"; payload: CoinFlipResolvedPayload }
+  | { type: "GAME_MOVE_PLAYED"; payload: GameMovePlayedPayload }
+  | { type: "UNDO_REQUESTED"; payload: UndoRequestedPayload }
+  | { type: "GAME_FINISHED"; payload: GameFinishedPayload }
+  | { type: "SERIES_RESET"; payload?: SeriesResetPayload };

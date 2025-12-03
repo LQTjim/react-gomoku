@@ -1,4 +1,4 @@
-import { createInitialGameState, gameReducer } from './board';
+import { createInitialGameState, gameReducer } from "./board";
 import type {
   MatchState,
   MatchAction,
@@ -6,40 +6,43 @@ import type {
   GameMeta,
   UndoCounters,
   PlayerActionKind,
-} from './matchTypes';
-import type { Player } from './types';
+} from "./matchTypes";
+import type { Player } from "./types";
 
 const createInitialUndoCounters = (): UndoCounters => ({
   blackUndosUsed: 0,
   whiteUndosUsed: 0,
   lastActionByPlayer: {
-    black: 'none',
-    white: 'none',
+    black: "none",
+    white: "none",
   },
 });
 
 export const createInitialMatchState = (): MatchState => ({
   settings: null,
-  seriesStatus: 'not_started',
+  seriesStatus: "not_started",
   score: { blackWins: 0, whiteWins: 0 },
   currentGame: null,
   coinFlip: {
-    status: 'idle',
+    status: "idle",
     result: null,
   },
 });
 
 const getUndoUsedForPlayer = (undo: UndoCounters, player: Player): number =>
-  player === 'black' ? undo.blackUndosUsed : undo.whiteUndosUsed;
+  player === "black" ? undo.blackUndosUsed : undo.whiteUndosUsed;
 
-const incrementUndoForPlayer = (undo: UndoCounters, player: Player): UndoCounters => {
-  if (player === 'black') {
+const incrementUndoForPlayer = (
+  undo: UndoCounters,
+  player: Player
+): UndoCounters => {
+  if (player === "black") {
     return {
       ...undo,
       blackUndosUsed: undo.blackUndosUsed + 1,
       lastActionByPlayer: {
         ...undo.lastActionByPlayer,
-        black: 'undo',
+        black: "undo",
       },
     };
   }
@@ -49,7 +52,7 @@ const incrementUndoForPlayer = (undo: UndoCounters, player: Player): UndoCounter
     whiteUndosUsed: undo.whiteUndosUsed + 1,
     lastActionByPlayer: {
       ...undo.lastActionByPlayer,
-      white: 'undo',
+      white: "undo",
     },
   };
 };
@@ -57,9 +60,9 @@ const incrementUndoForPlayer = (undo: UndoCounters, player: Player): UndoCounter
 const setLastActionForPlayer = (
   undo: UndoCounters,
   player: Player,
-  action: PlayerActionKind,
+  action: PlayerActionKind
 ): UndoCounters => {
-  if (player === 'black') {
+  if (player === "black") {
     return {
       ...undo,
       lastActionByPlayer: {
@@ -81,19 +84,23 @@ const setLastActionForPlayer = (
 const createGameMeta = (
   gameIndex: 1 | 2 | 3,
   settings: MatchSettings,
-  startingPlayer: Player,
+  startingPlayer: Player
 ): GameMeta => ({
   gameIndex,
-  currentGameState: createInitialGameState(settings.rule.boardSize, startingPlayer),
+  startingPlayer,
+  currentGameState: createInitialGameState(
+    settings.rule.boardSize,
+    startingPlayer
+  ),
   undo: createInitialUndoCounters(),
 });
 
 const getFirstPlayerForGameIndex = (
   gameIndex: 1 | 2 | 3,
-  game1FirstPlayer: Player,
+  game1FirstPlayer: Player
 ): Player => {
   if (gameIndex === 1) return game1FirstPlayer;
-  if (gameIndex === 2) return game1FirstPlayer === 'black' ? 'white' : 'black';
+  if (gameIndex === 2) return game1FirstPlayer === "black" ? "white" : "black";
   // game 3: same as game 1
   return game1FirstPlayer;
 };
@@ -102,7 +109,7 @@ const rewindLastRound = (state: MatchState, player: Player): MatchState => {
   const current = state.currentGame;
   if (!current) return state;
 
-  const { currentGameState } = current;
+  const { currentGameState, startingPlayer } = current;
   const { board, moves } = currentGameState;
   const { size } = board;
 
@@ -114,11 +121,11 @@ const rewindLastRound = (state: MatchState, player: Player): MatchState => {
   const truncatedMoves = moves.slice(0, moves.length - 2);
 
   // Rebuild a fresh GameState from truncated moves by replaying them
-  let rebuiltState = createInitialGameState(size, player);
+  let rebuiltState = createInitialGameState(size, startingPlayer);
 
   for (const move of truncatedMoves) {
     rebuiltState = gameReducer(rebuiltState, {
-      type: 'MOVE_PLAYED',
+      type: "MOVE_PLAYED",
       payload: {
         player: move.player,
         row: move.row,
@@ -130,7 +137,7 @@ const rewindLastRound = (state: MatchState, player: Player): MatchState => {
   // Ensure we are in progress and it's the requesting player's turn
   rebuiltState = {
     ...rebuiltState,
-    outcome: { status: 'in_progress' },
+    outcome: { status: "in_progress" },
     currentPlayer: player,
   };
 
@@ -143,55 +150,58 @@ const rewindLastRound = (state: MatchState, player: Player): MatchState => {
   };
 };
 
-export const matchReducer = (state: MatchState, action: MatchAction): MatchState => {
+export const matchReducer = (
+  state: MatchState,
+  action: MatchAction
+): MatchState => {
   switch (action.type) {
-    case 'SETTINGS_CONFIRMED': {
+    case "SETTINGS_CONFIRMED": {
       const { settings } = action.payload;
       return {
         settings,
-        seriesStatus: 'not_started',
+        seriesStatus: "not_started",
         score: { blackWins: 0, whiteWins: 0 },
         currentGame: null,
         coinFlip: {
-          status: 'idle',
+          status: "idle",
           result: null,
         },
       };
     }
 
-    case 'SERIES_START': {
+    case "SERIES_START": {
       if (!state.settings) return state;
-      if (state.seriesStatus === 'in_progress') return state;
+      if (state.seriesStatus === "in_progress") return state;
 
       return {
         ...state,
-        seriesStatus: 'in_progress',
+        seriesStatus: "in_progress",
         score: { blackWins: 0, whiteWins: 0 },
         currentGame: null,
         coinFlip: {
-          status: 'running',
+          status: "running",
           result: null,
         },
       };
     }
 
-    case 'COIN_FLIP_STARTED': {
+    case "COIN_FLIP_STARTED": {
       if (!state.settings) return state;
-      if (state.seriesStatus !== 'in_progress') return state;
+      if (state.seriesStatus !== "in_progress") return state;
 
       return {
         ...state,
         coinFlip: {
-          status: 'running',
+          status: "running",
           result: null,
         },
       };
     }
 
-    case 'COIN_FLIP_RESOLVED':
-    case 'COIN_FLIP_SKIPPED': {
+    case "COIN_FLIP_RESOLVED":
+    case "COIN_FLIP_SKIPPED": {
       if (!state.settings) return state;
-      if (state.seriesStatus !== 'in_progress') return state;
+      if (state.seriesStatus !== "in_progress") return state;
 
       const { firstPlayer } = action.payload;
       const startingPlayer = firstPlayer;
@@ -202,15 +212,15 @@ export const matchReducer = (state: MatchState, action: MatchAction): MatchState
         ...state,
         currentGame: gameMeta,
         coinFlip: {
-          status: 'resolved',
-          result: firstPlayer === 'black' ? 'black_first' : 'white_first',
+          status: "resolved",
+          result: firstPlayer === "black" ? "black_first" : "white_first",
         },
       };
     }
 
-    case 'GAME_MOVE_PLAYED': {
+    case "GAME_MOVE_PLAYED": {
       if (!state.currentGame) return state;
-      if (state.seriesStatus !== 'in_progress') return state;
+      if (state.seriesStatus !== "in_progress") return state;
 
       const { player, row, col } = action.payload;
       const { currentGame } = state;
@@ -218,14 +228,14 @@ export const matchReducer = (state: MatchState, action: MatchAction): MatchState
 
       // Delegate to lower-level gameReducer
       const nextGameState = gameReducer(currentGameState, {
-        type: 'MOVE_PLAYED',
+        type: "MOVE_PLAYED",
         payload: { player, row, col },
       });
 
       // If state didn't change, treat as illegal / ignored
       if (nextGameState === currentGameState) return state;
 
-      const nextUndo = setLastActionForPlayer(undo, player, 'move');
+      const nextUndo = setLastActionForPlayer(undo, player, "move");
 
       return {
         ...state,
@@ -237,10 +247,10 @@ export const matchReducer = (state: MatchState, action: MatchAction): MatchState
       };
     }
 
-    case 'UNDO_REQUESTED': {
+    case "UNDO_REQUESTED": {
       if (!state.currentGame) return state;
       if (!state.settings) return state;
-      if (state.seriesStatus !== 'in_progress') return state;
+      if (state.seriesStatus !== "in_progress") return state;
 
       const { player } = action.payload;
       const current = state.currentGame;
@@ -251,7 +261,7 @@ export const matchReducer = (state: MatchState, action: MatchAction): MatchState
         return state;
       }
 
-      if (currentGameState.outcome.status !== 'in_progress') return state;
+      if (currentGameState.outcome.status !== "in_progress") return state;
       if (currentGameState.currentPlayer !== player) return state;
 
       const used = getUndoUsedForPlayer(undo, player);
@@ -259,13 +269,16 @@ export const matchReducer = (state: MatchState, action: MatchAction): MatchState
       if (used >= limit) return state;
 
       const lastAction = undo.lastActionByPlayer[player];
-      if (lastAction === 'undo') return state;
+      if (lastAction === "undo") return state;
 
       const rewoundState = rewindLastRound(state, player);
 
       if (rewoundState === state) return state;
 
-      const nextUndo = incrementUndoForPlayer(rewoundState.currentGame!.undo, player);
+      const nextUndo = incrementUndoForPlayer(
+        rewoundState.currentGame!.undo,
+        player
+      );
 
       return {
         ...rewoundState,
@@ -276,9 +289,9 @@ export const matchReducer = (state: MatchState, action: MatchAction): MatchState
       };
     }
 
-    case 'GAME_FINISHED': {
+    case "GAME_FINISHED": {
       if (!state.currentGame) return state;
-      if (state.seriesStatus !== 'in_progress') return state;
+      if (state.seriesStatus !== "in_progress") return state;
 
       const { outcome } = action.payload;
       const current = state.currentGame;
@@ -286,15 +299,15 @@ export const matchReducer = (state: MatchState, action: MatchAction): MatchState
 
       let { blackWins, whiteWins } = state.score;
 
-      if (outcome.status === 'black_wins') blackWins += 1;
-      if (outcome.status === 'white_wins') whiteWins += 1;
+      if (outcome.status === "black_wins") blackWins += 1;
+      if (outcome.status === "white_wins") whiteWins += 1;
 
       // Determine series end or continuation
       if (blackWins === 2 || whiteWins === 2) {
         return {
           ...state,
           score: { blackWins, whiteWins },
-          seriesStatus: 'finished',
+          seriesStatus: "finished",
         };
       }
 
@@ -302,7 +315,7 @@ export const matchReducer = (state: MatchState, action: MatchAction): MatchState
         return {
           ...state,
           score: { blackWins, whiteWins },
-          seriesStatus: 'finished_draw',
+          seriesStatus: "finished_draw",
         };
       }
 
@@ -315,12 +328,19 @@ export const matchReducer = (state: MatchState, action: MatchAction): MatchState
       }
 
       const game1FirstPlayer: Player =
-        state.coinFlip.result === 'black_first' ? 'black' : 'white';
+        state.coinFlip.result === "black_first" ? "black" : "white";
 
       const nextIndex = (gameIndex + 1) as 1 | 2 | 3;
-      const nextFirstPlayer = getFirstPlayerForGameIndex(nextIndex, game1FirstPlayer);
+      const nextFirstPlayer = getFirstPlayerForGameIndex(
+        nextIndex,
+        game1FirstPlayer
+      );
 
-      const nextGameMeta = createGameMeta(nextIndex, state.settings, nextFirstPlayer);
+      const nextGameMeta = createGameMeta(
+        nextIndex,
+        state.settings,
+        nextFirstPlayer
+      );
 
       return {
         ...state,
@@ -329,17 +349,17 @@ export const matchReducer = (state: MatchState, action: MatchAction): MatchState
       };
     }
 
-    case 'SERIES_RESET': {
+    case "SERIES_RESET": {
       const keepSettings = action.payload?.keepSettings ?? true;
       const settings = keepSettings ? state.settings : null;
 
       return {
         settings,
-        seriesStatus: 'not_started',
+        seriesStatus: "not_started",
         score: { blackWins: 0, whiteWins: 0 },
         currentGame: null,
         coinFlip: {
-          status: 'idle',
+          status: "idle",
           result: null,
         },
       };
@@ -349,5 +369,3 @@ export const matchReducer = (state: MatchState, action: MatchAction): MatchState
       return state;
   }
 };
-
-
